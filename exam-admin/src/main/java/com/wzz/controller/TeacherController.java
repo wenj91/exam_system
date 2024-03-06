@@ -1,5 +1,7 @@
 package com.wzz.controller;
 
+import com.alibaba.excel.EasyExcel;
+import com.wzz.dto.StudentExamRecordExcelDto;
 import com.wzz.entity.ExamRecord;
 import com.wzz.entity.Question;
 import com.wzz.entity.QuestionBank;
@@ -31,7 +33,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
 import java.util.List;
 
 /**
@@ -282,5 +288,27 @@ public class TeacherController {
         return CommonResult.<List<String>>builder()
                 .data(examService.getExamNumbersEchartData())
                 .build();
+    }
+
+    @GetMapping("/exportStudentExamRecordToExcel")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "response", value = "response", required = true, dataType = "HttpServletResponse", paramType = "spring"),
+            @ApiImplicitParam(name = "examId", value = "考试id", required = true, dataType = "int", paramType = "query")
+    })
+    @ApiOperation("根据考试将已阅卷的所有学生成绩导出至Excel")
+    public void exportStudentExamRecordToExcel(HttpServletResponse response, @RequestParam(name = "examId") Integer examId) throws IOException {
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setCharacterEncoding("utf-8");
+        String fileName;
+        try {
+            fileName = URLEncoder.encode("Score Excel", "UTF-8").replaceAll("\\+", "%20");
+        } catch (UnsupportedEncodingException e) {
+            fileName = "Score Excel";
+        }
+        response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
+        EasyExcel.write(response.getOutputStream(), StudentExamRecordExcelDto.class)
+                .autoCloseStream(Boolean.FALSE)
+                .sheet("成绩汇总sheet")
+                .doWrite(examService.getAllStudentScoreByExamId(examId));
     }
 }

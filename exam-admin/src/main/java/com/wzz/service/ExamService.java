@@ -1,6 +1,7 @@
 package com.wzz.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.wzz.dto.StudentExamRecordExcelDto;
 import com.wzz.entity.Exam;
 import com.wzz.vo.AddExamByBankVo;
 import com.wzz.vo.AddExamByQuestionVo;
@@ -30,4 +31,7 @@ public interface ExamService extends IService<Exam> {
     List<String> getExamPassRateEchartData();
 
     List<String> getExamNumbersEchartData();
+
+    List<StudentExamRecordExcelDto> getAllStudentScoreByExamId(Integer examId);
+
 }

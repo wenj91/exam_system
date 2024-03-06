@@ -46,7 +46,7 @@ service.interceptors.response.use(
      * code为非200是抛错 可结合自己业务进行修改
      */
     const responseData = response.data
-    if (response.headers['content-type'] === 'application/pdf') {// pdf流直接返回
+    if (response.headers['content-type'] !== 'application/json') {
       return responseData
     }
     if (responseData.code !== 200) {

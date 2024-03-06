@@ -74,5 +74,15 @@ export default {
       method: 'post',
       data: data
     })
+  },
+  exportStudentExamRecordToExcel (examId) {
+    return request({
+      url: `/teacher/exportStudentExamRecordToExcel`,
+      method: 'get',
+      params: {
+        examId
+      },
+      responseType: 'arraybuffer',
+    })
   }
 }

@@ -6,16 +6,19 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.wzz.annotation.Cache;
+import com.wzz.dto.StudentExamRecordExcelDto;
 import com.wzz.entity.Exam;
 import com.wzz.entity.ExamQuestion;
 import com.wzz.entity.ExamRecord;
 import com.wzz.entity.Question;
+import com.wzz.entity.User;
 import com.wzz.exception.BusinessException;
 import com.wzz.exception.CommonErrorCode;
 import com.wzz.mapper.ExamMapper;
 import com.wzz.mapper.ExamQuestionMapper;
 import com.wzz.mapper.ExamRecordMapper;
 import com.wzz.mapper.QuestionMapper;
+import com.wzz.mapper.UserMapper;
 import com.wzz.service.ExamService;
 import com.wzz.utils.RedisUtil;
 import com.wzz.vo.AddExamByBankVo;
@@ -25,10 +28,23 @@ import com.wzz.vo.PageResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
+import static com.wzz.dto.StudentExamRecordExcelDto.from;
 import static com.wzz.utils.CommonUtils.setEqualsQueryWrapper;
 import static com.wzz.utils.CommonUtils.setLikeWrapper;
 
@@ -39,6 +55,8 @@ import static com.wzz.utils.CommonUtils.setLikeWrapper;
 @Service
 @RequiredArgsConstructor
 public class ExamServiceImpl extends ServiceImpl<ExamMapper, Exam> implements ExamService {
+
+    private final UserMapper userMapper;
 
     private final QuestionMapper questionMapper;
 
@@ -317,4 +335,49 @@ public class ExamServiceImpl extends ServiceImpl<ExamMapper, Exam> implements Ex
             examMapper.update(exam, new UpdateWrapper<Exam>().eq("exam_id", s));
         }
     }
+
+    @Override
+    public List<StudentExamRecordExcelDto> getAllStudentScoreByExamId(Integer examId) {
+        Exam exam = examMapper.selectById(examId);
+
+        QueryWrapper<ExamRecord> examRecordQueryWrapper = new QueryWrapper<>();
+        examRecordQueryWrapper.eq("exam_id", examId)
+                .isNotNull("total_score");
+        List<ExamRecord> examRecords = examRecordMapper.selectList(examRecordQueryWrapper);
+        if (CollectionUtils.isEmpty(examRecords)) {
+            return Collections.emptyList();
+        }
+        List<Integer> uidList = examRecords.stream()
+                .map(ExamRecord::getUserId)
+                .collect(Collectors.toList());
+        Map<Integer, User> studentExamUserMap = userMapper.selectBatchIds(uidList).stream()
+                .filter(user -> user.getRoleId() == 1)
+                .collect(Collectors.toMap(User::getId, Function.identity()));
+
+        List<StudentExamRecordExcelDto> studentExamRecordExcelDtos = examRecords.stream()
+                .filter(examRecord -> studentExamUserMap.containsKey(examRecord.getUserId()))
+                .map(record -> from(record, exam.getExamName(), studentExamUserMap.get(record.getUserId()).getTrueName()))
+                .sorted(Comparator.comparing(StudentExamRecordExcelDto::getExamTime).reversed())
+                .collect(Collectors.toList());
+        double objectiveAverage = studentExamRecordExcelDtos.stream()
+                .mapToInt(StudentExamRecordExcelDto::getObjectiveScore)
+                .average()
+                .orElse(0D);
+        double subjectiveAverage = studentExamRecordExcelDtos.stream()
+                .mapToInt(StudentExamRecordExcelDto::getSubjectiveScore)
+                .average()
+                .orElse(0D);
+        double totalScoreAverage = studentExamRecordExcelDtos.stream()
+                .mapToInt(StudentExamRecordExcelDto::getTotalScore)
+                .average()
+                .orElse(0D);
+        studentExamRecordExcelDtos.add(StudentExamRecordExcelDto.builder()
+                .studentName("平均分")
+                .objectiveScore((int) objectiveAverage)
+                .subjectiveScore((int) subjectiveAverage)
+                .totalScore((int) totalScoreAverage)
+                .build());
+        return studentExamRecordExcelDtos;
+    }
+
 }

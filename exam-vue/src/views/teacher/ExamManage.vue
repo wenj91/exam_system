@@ -1,5 +1,5 @@
 <template>
-  <el-container>
+  <el-container v-loading="loadingDownloadExcel">
     <el-header height="220">
       <el-select @change="typeChange" clearable v-model="queryInfo.examType" placeholder="请选择考试类型">
         <el-option
@@ -85,8 +85,17 @@
         <el-table-column align="center" prop="duration" label="考试时长(分)"></el-table-column>
 
         <el-table-column align="center" label="状态">
-          <template slot-scope="scope">
+          <template #default="scope">
             {{ scope.row.status === 1 ? '启用' : '禁用' }}
+          </template>
+        </el-table-column>
+
+        <el-table-column align="center" label="操作">
+          <template #default="scope">
+            <el-button type="primary" icon="el-icon-download" size="small"
+                       @click="downloadStudentExamScore(scope.row.examId)">
+              成绩导出
+            </el-button>
           </template>
         </el-table-column>
 
@@ -113,7 +122,7 @@ import exam from '@/api/exam'
 
 export default {
   name: 'ExamManage',
-  data () {
+  data() {
     return {
       queryInfo: {
         'examType': null,
@@ -159,26 +168,26 @@ export default {
       examInfo: [],
       //查询到的考试总数
       total: 0,
-
+      loadingDownloadExcel: false
     }
   },
-  created () {
+  created() {
     this.getExamInfo()
   },
   methods: {
     //考试类型搜索
-    typeChange (val) {
+    typeChange(val) {
       this.queryInfo.examType = val
       this.getExamInfo()
     },
     //操作多行表格信息
-    operationChange (val) {
+    operationChange(val) {
       let examIds = []
       this.selectionTable.forEach(item => {
         examIds.push(item.examId)
       })
       if (val === 'on') {
-        exam.operationExam(1, { 'ids': examIds.join(',') }).then((resp) => {
+        exam.operationExam(1, {'ids': examIds.join(',')}).then((resp) => {
           if (resp.code === 200) {
             this.getExamInfo()
             this.$notify({
@@ -190,7 +199,7 @@ export default {
           }
         })
       } else if (val === 'off') {
-        exam.operationExam(2, { 'ids': examIds.join(',') }).then((resp) => {
+        exam.operationExam(2, {'ids': examIds.join(',')}).then((resp) => {
           if (resp.code === 200) {
             this.getExamInfo()
             this.$notify({
@@ -202,7 +211,7 @@ export default {
           }
         })
       } else if (val === 'delete') {
-        exam.operationExam(3, { 'ids': examIds.join(',') }).then((resp) => {
+        exam.operationExam(3, {'ids': examIds.join(',')}).then((resp) => {
           if (resp.code === 200) {
             this.getExamInfo()
             this.$notify({
@@ -216,7 +225,7 @@ export default {
       }
     },
     //查询考试信息
-    getExamInfo () {
+    getExamInfo() {
       exam.getExamInfo(this.queryInfo).then((resp) => {
         if (resp.code === 200) {
           resp.data.data.forEach(item => {
@@ -230,19 +239,43 @@ export default {
       })
     },
     //处理表格被选中
-    handleTableSectionChange (val) {
+    handleTableSectionChange(val) {
       this.selectionTable = val
     },
     //分页页面大小改变
-    handleSizeChange (val) {
+    handleSizeChange(val) {
       this.queryInfo.pageSize = val
       this.getExamInfo()
     },
     //分页插件的页数
-    handleCurrentChange (val) {
+    handleCurrentChange(val) {
       this.queryInfo.pageNo = val
       this.getExamInfo()
     },
+    downloadStudentExamScore(examId) {
+      this.loadingDownloadExcel = true
+      exam.exportStudentExamRecordToExcel(examId).then(res => {
+        const binaryData = []
+        binaryData.push(res)
+        // 获取blob链接
+        this.excelUrl = window.URL.createObjectURL(new Blob(binaryData, {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8'}))
+        // 创建完毕,动画结束
+        this.loadingDownloadExcel = false
+        const a = document.createElement('a')
+        a.href = this.excelUrl
+        a.download = '成绩汇总.xlsx'
+        a.click()
+        window.URL.revokeObjectURL(this.excelUrl)
+      }).catch((res) => {
+        this.$notify({
+          title: 'Tips',
+          message: '成绩统计导出失败,请稍后再试',
+          type: 'error',
+          duration: 2000
+        })
+        this.loadingDownloadExcel = false
+      })
+    }
   }
 }
 </script>
