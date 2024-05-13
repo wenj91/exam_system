@@ -229,17 +229,17 @@ CREATE TABLE `user` (
 -- ----------------------------
 -- Records of user
 -- ----------------------------
-INSERT INTO `user` VALUES ('1', '3', 'wzz', '王周舟', '9499273223c7aca5949e3055eaa57f6f', 'c667d6', '1', '2020-10-22 15:05:15');
+INSERT INTO `user` VALUES ('1', '3', 'wzz', 'GaryZhouz', '9499273223c7aca5949e3055eaa57f6f', 'c667d6', '1', '2020-10-22 15:05:15');
 INSERT INTO `user` VALUES ('2', '1', 'w', '学生王某', '9499273223c7aca5949e3055eaa57f6f', 'c667d6', '1', '2020-10-22 10:46:25');
 INSERT INTO `user` VALUES ('3', '2', 'zz', '教师', 'c45cd81a5f4f205bc6f5fbec7f42faaa', '304cba', '1', '2020-10-22 11:10:12');
-INSERT INTO `user` VALUES ('4', '1', 'lx', '刘熙', '98d4fa4da534339cbed32b62d7b246c7', 'ccb14b', '1', '2020-10-22 18:13:20');
-INSERT INTO `user` VALUES ('5', '1', 'mc', '马冲', '2a2176cb62f5a62d396dbb2bdeed294c', '605d1c', '1', '2020-10-22 15:51:51');
+INSERT INTO `user` VALUES ('4', '1', 'lx', '刘', '98d4fa4da534339cbed32b62d7b246c7', 'ccb14b', '1', '2020-10-22 18:13:20');
+INSERT INTO `user` VALUES ('5', '1', 'mc', '马', '2a2176cb62f5a62d396dbb2bdeed294c', '605d1c', '1', '2020-10-22 15:51:51');
 INSERT INTO `user` VALUES ('6', '1', 'amao', '阿毛', '41b8d2eff6cd26fc425be6ab343de397', '8e2880', '1', '2020-10-22 15:52:30');
 INSERT INTO `user` VALUES ('8', '1', 'mq', 'sada', '6d0e86b7df3040a3de6b7dce73a7d818', '8097b9', '1', '2020-10-22 15:54:48');
 INSERT INTO `user` VALUES ('9', '1', 'shepi', '蛇皮', '4ba6f54cc49fac7afc907b0b5fbfd7ac', 'c6ce5f', '1', '2020-10-22 15:55:04');
-INSERT INTO `user` VALUES ('10', '1', 'zzb', '张智博', '62e9ce36958d0ee247a145d29caab889', '9a9d8c', '1', '2020-10-22 15:55:25');
-INSERT INTO `user` VALUES ('11', '1', 'pgl', '潘广隆', 'f7dcc6093292b30c698ec73bca37a7a4', 'd6da4b', '1', '2020-10-22 15:55:52');
-INSERT INTO `user` VALUES ('12', '1', 'wjh', '王建欢', 'c94de75b9de1b60e2c5261dfade215f2', '33641a', '1', '2020-10-23 09:54:55');
+INSERT INTO `user` VALUES ('10', '1', 'zzb', '张', '62e9ce36958d0ee247a145d29caab889', '9a9d8c', '1', '2020-10-22 15:55:25');
+INSERT INTO `user` VALUES ('11', '1', 'pgl', '潘', 'f7dcc6093292b30c698ec73bca37a7a4', 'd6da4b', '1', '2020-10-22 15:55:52');
+INSERT INTO `user` VALUES ('12', '1', 'wjh', '王', 'c94de75b9de1b60e2c5261dfade215f2', '33641a', '1', '2020-10-23 09:54:55');
 INSERT INTO `user` VALUES ('13', '3', 'll', '丽丽', '0b600b5d50de0f1207a2a045bc22debf', '0824f0', '1', '2020-10-23 10:02:09');
 INSERT INTO `user` VALUES ('14', '1', 'xx', '小熊', 'e6c3cbb37ea43ed7f513546d997073e4', '72505b', '1', '2020-11-30 12:25:55');
 

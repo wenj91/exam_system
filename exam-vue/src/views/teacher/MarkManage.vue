@@ -106,11 +106,13 @@ export default {
             }
           })
           let userInfo = []
-          await user.getUserByIds({'userIds': userIds.join(',')}).then(resp => {
-            if (resp.code === 200) {
-              userInfo = resp.data
-            }
-          })
+          if (userIds.length > 0) {
+            await user.getUserByIds({'userIds': userIds.join(',')}).then(resp => {
+              if (resp.code === 200) {
+                userInfo = resp.data
+              }
+            })
+          }
           resp.data.data.forEach(item => {
             const currentUserInfo = userInfo.find(u => u.id === item.userId)
             item.trueName = currentUserInfo?.trueName
