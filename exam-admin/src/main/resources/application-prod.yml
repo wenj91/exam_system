@@ -1,6 +1,12 @@
 server:
   port: 8888
 
+management:
+  endpoint:
+    health:
+      # 健康检查显示详情
+      show-details: always
+
 spring:
   servlet:
     multipart:
@@ -15,6 +21,7 @@ spring:
   redis:
     host: ${REDIS_HOSTNAME}
     port: 6379
+    password: ${REDIS_PASSWORD}
   datasource:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
